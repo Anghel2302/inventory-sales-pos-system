@@ -82,7 +82,8 @@ if (isset($_GET['id'])) {
             if (in_array($type, ['number', 'decimal']) && isset($f['min']) && is_numeric($v) && $v < $f['min']) $errors[] = "$label must be at least {$f['min']}.";
             if ($type === 'email' && !filter_var($v, FILTER_VALIDATE_EMAIL)) $errors[] = "$label is not a valid email.";
             if ($type === 'select' && !array_key_exists($v, $options[$name])) $errors[] = "Please choose a valid $label.";
-            if ($type === 'date' && !strtotime($v)) $errors[] = "$label is not a valid date.";
+            if (in_array($type, ['date', 'datetime']) && !strtotime($v)) $errors[] = "$label is not a valid date.";
+            if ($type === 'datetime') $v = date('Y-m-d H:i:s', strtotime($v));
             if (!empty($f['unique'])) {
                 if (db_value("SELECT COUNT(*) FROM `$table` WHERE `$name` = ? AND id <> ?", [$v, $id]) > 0) {
                     $errors[] = "That $label already exists.";
@@ -94,6 +95,10 @@ if (isset($_GET['id'])) {
             $errors = array_merge($errors, $ent['validate']($data, $id));
         }
         if (!$errors) {
+            // extra values filled in automatically for new records (e.g. a generated code)
+            if (!$id && isset($ent['on_insert'])) {
+                $data = array_merge($data, $ent['on_insert']($data));
+            }
             $cols = array_keys($data);
             if ($id) {
                 $set = implode(', ', array_map(fn($c) => "`$c` = ?", $cols));
@@ -138,7 +143,8 @@ if (isset($_GET['id'])) {
                             <?php endforeach; ?>
                         </select>
                     <?php else:
-                        $html_type = ['number' => 'number', 'decimal' => 'number', 'date' => 'date', 'time' => 'time', 'email' => 'email', 'tel' => 'tel'][$type] ?? 'text';
+                        $html_type = ['number' => 'number', 'decimal' => 'number', 'date' => 'date', 'datetime' => 'datetime-local', 'time' => 'time', 'email' => 'email', 'tel' => 'tel'][$type] ?? 'text';
+                        if ($type === 'datetime' && $val) $val = date('Y-m-d\TH:i', strtotime($val));
                         $step = $type === 'decimal' ? 'step="0.01"' : '';
                         $min = isset($f['min']) ? 'min="' . $f['min'] . '"' : '';
                     ?>
@@ -186,6 +192,7 @@ include 'includes/header.php';
                         $v = $r[$name];
                         if (($f['type'] ?? '') === 'select') $v = $options[$name][$v] ?? $v;
                         if (($f['type'] ?? '') === 'date') $v = $v ? nice_date($v) : '';
+                        if (($f['type'] ?? '') === 'datetime') $v = $v ? date('M d, Y h:i A', strtotime($v)) : '';
                         if (!empty($f['money'])) $v = peso($v);
                     ?>
                         <td>

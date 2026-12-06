@@ -115,8 +115,8 @@ CREATE TABLE stock_movements (
 --  Sample data
 -- ============================================================
 INSERT INTO users (fullname, username, password, role) VALUES
-('Store Owner', 'admin', '$2y$10$1GwXIWt8qjHQSx37z0Fmt..7ioR0WJM3XciR58WVz6G1NLfJlWamO', 'Admin'),
-('Jenny Cruz', 'cashier', '$2y$10$go4zjb88NRlI0JwlFyI/oujTRj6AalUtqdwRwhTBJC70T2c8DisoG', 'Cashier');
+('Store Owner', 'admin', '$2y$10$o0n3ccSPI/SLczWwDNJ7FeABL.FwaeSETnmjImP21yxCeq57nqjJ.', 'Admin'),
+('Jenny Cruz', 'cashier', '$2y$10$LaKCCyJkscwKgDRzegEuj.pnFA3WhbU8gPnmSzKBuPLqisOFREq2W', 'Cashier');
 
 INSERT INTO settings (name, value) VALUES
 ('system_name', 'Sari-Sari Mart'),

@@ -20,6 +20,8 @@ try {
             PDO::ATTR_EMULATE_PREPARES   => false,
         ]
     );
+    // Use Philippine time for NOW() / CURDATE() so the database matches PHP's date()
+    $pdo->exec("SET time_zone = '+08:00'");
 } catch (PDOException $e) {
     die('<h3>Database connection failed.</h3>'
       . '<p>Make sure MySQL is running in XAMPP and you imported the <b>.sql</b> file in the <b>database</b> folder.</p>'
