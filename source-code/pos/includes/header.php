@@ -1,7 +1,7 @@
 <?php
 /* Page layout: sidebar + top bar. Set $page_title before including.
    The menu comes from $APP['menu'] in config/app.php. */
-$current = basename($_SERVER['PHP_SELF']) . (isset($_GET['e']) ? '?e=' . $_GET['e'] : '');
+$nav_current = basename($_SERVER['PHP_SELF']) . (isset($_GET['e']) ? '?e=' . $_GET['e'] : '');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -29,15 +29,15 @@ $current = basename($_SERVER['PHP_SELF']) . (isset($_GET['e']) ? '?e=' . $_GET['
         foreach ($menu as $item):
             if (is_string($item)) { echo '<div class="nav-heading">' . e($item) . '</div>'; continue; }
             [$file, $icon, $label] = $item;
-            $active = $file === $current ? ' active' : '';
+            $active = $file === $nav_current ? ' active' : '';
         ?>
             <a class="nav-link<?= $active ?>" href="<?= e($file) ?>"><i class="bi bi-<?= $icon ?>"></i> <?= e($label) ?></a>
         <?php endforeach; ?>
         <?php if (is_admin()): ?>
             <div class="nav-heading">Admin</div>
-            <a class="nav-link<?= $current === 'users.php' ? ' active' : '' ?>" href="users.php"><i class="bi bi-person-gear"></i> User Accounts</a>
-            <a class="nav-link<?= $current === 'settings.php' ? ' active' : '' ?>" href="settings.php"><i class="bi bi-gear"></i> Settings</a>
-            <a class="nav-link<?= $current === 'audit.php' ? ' active' : '' ?>" href="audit.php"><i class="bi bi-journal-text"></i> Audit Log</a>
+            <a class="nav-link<?= $nav_current === 'users.php' ? ' active' : '' ?>" href="users.php"><i class="bi bi-person-gear"></i> User Accounts</a>
+            <a class="nav-link<?= $nav_current === 'settings.php' ? ' active' : '' ?>" href="settings.php"><i class="bi bi-gear"></i> Settings</a>
+            <a class="nav-link<?= $nav_current === 'audit.php' ? ' active' : '' ?>" href="audit.php"><i class="bi bi-journal-text"></i> Audit Log</a>
         <?php endif; ?>
     </nav>
     <div class="flex-grow-1 main">
